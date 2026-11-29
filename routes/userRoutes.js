@@ -1,7 +1,7 @@
 // routes for signing up, logging in, and GitHub login
 import { Router } from "express";
 import User from "../models/User.js";
-import { signToken } from "../utils/auth.js";
+import { signToken, authMiddleware } from "../utils/auth.js";
 
 const router = Router();
 
@@ -34,11 +34,18 @@ router.post('/login', async (req, res) => {
         if (!correctPW) {
             return res.status(400).json({ message: 'Incorrect email or password.' });
         }
+        // create a signed token and send it back to the client
         const token = signToken(user);
         res.json({ token, user });
     } catch (err) {
         res.status(400).json({ message: err.message });
     }
+});
+
+// GET /api/users/me: shows who the logged-in user is; protected route
+router.get('/me', authMiddleware, async (req, res) => {
+    const user = await User.findById(req.user._id);
+    res.json(user);
 });
 
 export default router;
