@@ -4,6 +4,7 @@ import express from 'express';
 import db from './config/connection.js';
 import userRoutes from './routes/userRoutes.js';
 import passport from './config/passport.js';
+import bookmarkRoutes from './routes/bookmarkRoutes.js';
 
 // create the app and set the port
 const app = express();
@@ -17,6 +18,9 @@ app.use(passport.initialize());
 
 // routes for user registration and login
 app.use('/api/users', userRoutes);
+
+// routes for bookmark CRUD
+app.use('/api/bookmarks', bookmarkRoutes);
 
 // test route
 app.get('/', (req, res) => res.json({ message: '🌍 Innovate Inc. Secure Web Portal API is running!'}));
