@@ -2,6 +2,7 @@
 import { Router } from "express";
 import User from "../models/User.js";
 import { signToken, authMiddleware } from "../utils/auth.js";
+import passport from "../config/passport.js";
 
 const router = Router();
 
@@ -46,6 +47,28 @@ router.post('/login', async (req, res) => {
 router.get('/me', authMiddleware, async (req, res) => {
     const user = await User.findById(req.user._id);
     res.json(user);
+});
+
+// GET /api/users/auth/github: starts the GitHub login process
+router.get('/auth/github', passport.authenticate('github', { session: false}))
+
+// GET /api/users/auth/github/callback: GitHub redirects here after login
+router.get('/auth/github/callback', 
+    passport.authenticate('github', { session: false, failureRedirect: '/api/users/auth/github/failure'}),
+    (req, res) => {
+        const token = signToken(req.user);
+        res.redirect(`/api/users/auth/github/success?token=${token}`);
+    }
+);
+
+// shows the token after a successful GitHub login
+router.get('/auth/github/success', (req, res) => {
+    res.json({ message: 'GitHub login worked 🎉', token: req.query.token });
+});
+
+// shows the failure message after a failed GitHub login
+router.get('/auth/github/failure', (req, res) => {
+    res.status(401).json({ message: 'GitHub login failed 😢' });
 });
 
 export default router;
