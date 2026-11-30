@@ -41,7 +41,7 @@ router.post("/", async (req, res) => {
 // GET /api/bookmarks: get all bookmarks for the logged-in user
 router.get('/', async (req, res) => {
     try {
-        const bookmarks = (await Bookmark.find({ user: req.user._id })).sort({ createdAt: -1 });
+        const bookmarks = await Bookmark.find({ user: req.user._id }).sort({ createdAt: -1 });
         res.json(bookmarks);
     } catch (err) {
         res.status(500).json({ message: err.message });
@@ -56,6 +56,21 @@ router.get('/:id', async (req, res) => {
         res.json(bookmark);
     } catch (err) {
         res.status(500).json({ message: err.message });
+    }
+});
+
+// PUT /api/bookmarks/:id: update my bookmark
+router.put('/:id', async (req, res) => {
+    try {
+        const bookmark = await findOwnedBookmark(req, res);
+        if (!bookmark) return;
+        for (const field of ['title', 'url', 'description']) {
+            if (req.body[field] !== undefined) bookmark[field] = req.body[field];
+        }
+            const updated = await bookmark.save();
+            res.json(updated);
+    } catch (err) {
+        res.status(400).json({ message: err.message });
     }
 });
 
