@@ -2,7 +2,7 @@
 import 'dotenv/config';
 import passport from 'passport';
 import { Strategy as GitHubStrategy } from 'passport-github2';
-import User from '../models/user.js';
+import User from '../models/User.js';
 
 passport.use(new GitHubStrategy({
     clientID: process.env.GITHUB_CLIENT_ID,
@@ -17,7 +17,7 @@ async (accessToken, refreshToken, profile, done) => {
         let user = await User.findOne({ githubId: profile.id });
         if (user) return done (null, user);
         // already signed up locally? link accounts
-        user = await user.findOne({ email });
+        user = await User.findOne({ email });
         if (user) {
             user.githubId = profile.id;
             await user.save();

@@ -3,6 +3,7 @@ import 'dotenv/config';
 import express from 'express';
 import db from './config/connection.js';
 import userRoutes from './routes/userRoutes.js';
+import passport from './config/passport.js';
 
 // create the app and set the port
 const app = express();
@@ -10,6 +11,9 @@ const PORT = process.env.PORT || 3000;
 
 // middleware to parse JSON bodies
 app.use(express.json());
+
+// turns on Passport so the GitHub login routes can use it
+app.use(passport.initialize());
 
 // routes for user registration and login
 app.use('/api/users', userRoutes);
