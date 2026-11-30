@@ -67,10 +67,22 @@ router.put('/:id', async (req, res) => {
         for (const field of ['title', 'url', 'description']) {
             if (req.body[field] !== undefined) bookmark[field] = req.body[field];
         }
-            const updated = await bookmark.save();
-            res.json(updated);
+        const updated = await bookmark.save();
+        res.json(updated);
     } catch (err) {
         res.status(400).json({ message: err.message });
+    }
+});
+
+// DELETE /api/bookmarks/:id: delete my bookmark
+router.delete('/:id', async (req, res) => {
+    try {
+        const bookmark = await findOwnedBookmark(req, res);
+        if (!bookmark) return;
+        await bookmark.deleteOne();
+        res.json({ message: 'Bookmark deleted.', id: bookmark._id });
+    } catch (err) {
+        res.status(500).json({ message: err.message });
     }
 });
 
