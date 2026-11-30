@@ -19,4 +19,14 @@ router.post("/", async (req, res) => {
     }
 });
 
+// GET /api/bookmarks: get all bookmarks for the logged-in user
+router.get('/', async (req, res) => {
+    try {
+        const bookmarks = (await Bookmark.find({ user: req.user._id })).toSorted({ createdAt: -1 });
+        res.json(bookmarks);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
+
 export default router;
