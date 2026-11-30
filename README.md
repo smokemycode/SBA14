@@ -13,3 +13,6 @@ Express + MongoDB API with local login (bcrypt + JWT), GitHub login (Passport), 
 - ✅ GET /api/users/me blocks requests without a valid token (401)
 - ✅ GitHub login creates a new user and returns a JWT
 - ✅ Logging in with GitHub again returns the same user (no duplicate)
+- ✅ Full bookmark CRUD works for the logged-in owner
+- ✅ Two-user test: neither user can view, update, or delete the other's bookmarks (403)
+- ✅ Bookmark routes reject requests with no token (401)
